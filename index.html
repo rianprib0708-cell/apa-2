@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:sans-serif;
+  background:black;
+  color:white;
+  text-align:center;
+}
+
+/* MATRIX */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:-3;
+}
+
+/* STARS */
+.stars{
+  position:fixed;
+  width:100%;
+  height:100%;
+  background:radial-gradient(white 1px, transparent 1px);
+  background-size:30px 30px;
+  opacity:0.2;
+  z-index:-2;
+}
+
+/* COUNTDOWN */
+#count{
+  position:absolute;
+  top:40%;
+  width:100%;
+  font-size:140px;
+  color:#ff4da6;
+  text-shadow:0 0 40px #ff4da6;
+}
+
+/* SCENE */
+.scene{
+  display:none;
+  margin-top:80px;
+}
+
+/* TEXT */
+.title{
+  font-size:42px;
+}
+
+.sub{
+  font-size:18px;
+  opacity:0.8;
+  margin-bottom:20px;
+}
+
+/* SWIPER */
+.swiper{
+  width:300px;
+  height:420px;
+}
+
+.card{
+  width:100%;
+  height:100%;
+  perspective:2000px;
+}
+
+.inner{
+  width:100%;
+  height:100%;
+  transition:1s;
+  transform-style:preserve-3d;
+  position:relative;
+}
+
+.card.flip .inner{
+  transform:rotateY(180deg);
+}
+
+.front,.back{
+  position:absolute;
+  width:100%;
+  height:100%;
+  backface-visibility:hidden;
+}
+
+.front img,.back img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:15px;
+}
+
+.back{
+  transform:rotateY(180deg);
+}
+
+/* HEART */
+.heart{
+  position:absolute;
+  bottom:-50px;
+  color:#ff4da6;
+  animation:up 6s linear infinite;
+}
+
+@keyframes up{
+  to{
+    transform:translateY(-100vh);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="m"></canvas>
+<div class="stars"></div>
+
+<div id="count">3</div>
+
+<div class="scene" id="scene">
+  <div class="title">Happy Birthday Sayang ❤️</div>
+  <div class="sub">Semoga kamu selalu bahagia ya 🥺</div>
+
+  <div class="swiper mySwiper">
+    <div class="swiper-wrapper">
+
+      <div class="swiper-slide">
+        <div class="card">
+          <div class="inner">
+            <div class="front">
+              <img src="foto1.jpg">
+            </div>
+            <div class="back">
+              <img src="foto2.jpg">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="swiper-slide">
+        <img src="foto3.jpg" style="border-radius:15px;">
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<audio autoplay loop>
+  <source src="lagu.mp3" type="audio/mpeg">
+</audio>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+
+/* MATRIX */
+const c=document.getElementById("m");
+const ctx=c.getContext("2d");
+
+c.width=innerWidth;
+c.height=innerHeight;
+
+const letters="01";
+const size=14;
+const cols=c.width/size;
+const drops=Array(cols).fill(1);
+
+function draw(){
+  ctx.fillStyle="rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,c.width,c.height);
+
+  ctx.fillStyle="#ff4da6";
+  ctx.font=size+"px monospace";
+
+  drops.forEach((y,i)=>{
+    ctx.fillText(letters[Math.floor(Math.random()*2)],i*size,y*size);
+    if(y*size>c.height && Math.random()>0.975) drops[i]=0;
+    drops[i]++;
+  });
+}
+setInterval(draw,30);
+
+/* COUNTDOWN */
+let n=3;
+let cd=setInterval(()=>{
+  document.getElementById("count").innerText=n;
+  n--;
+
+  if(n<0){
+    clearInterval(cd);
+    document.getElementById("count").style.display="none";
+    document.getElementById("scene").style.display="block";
+
+    new Swiper(".mySwiper",{effect:"cards",grabCursor:true});
+
+    setInterval(()=>{
+      const h=document.createElement("div");
+      h.className="heart";
+      h.style.left=Math.random()*100+"%";
+      h.innerHTML="❤";
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),6000);
+    },400);
+  }
+},1000);
+
+/* FLIP */
+document.addEventListener("click",()=>{
+  document.querySelectorAll(".card").forEach(c=>{
+    c.classList.toggle("flip");
+  });
+});
+
+</script>
+
+</body>
+</html>
